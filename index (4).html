@@ -96,6 +96,7 @@ label{display:block;margin:12px 0 5px;color:var(--mute);font-size:14px}
 
 .ctl{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.ctl>*{flex:1;min-width:110px}
 .sh{text-align:center;color:var(--gold);font-size:30px;margin:14px 0;border-block:1px solid var(--line)}
+.gz{margin:16px 0;padding:12px;border:1px solid var(--em);border-radius:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;background:rgba(46,201,154,.1)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
@@ -137,12 +138,14 @@ label{display:block;margin:12px 0 5px;color:var(--mute);font-size:14px}
     <div class="week" id="week"></div>
   </div>
 
-  <div class="jum" id="jum" style="display:none"><b class="amiri">جمعة مباركة 🕌</b><p>أكثروا من الصلاة على النبي ﷺ، واقرأ سورة الكهف اليوم.</p><div class="row"><button id="kahfBtn">افتح سورة الكهف</button><button class="ghost" id="notifBtn">فعّل تنبيهات الجمعة</button></div></div>
+  <div class="jum" id="jum" style="display:none"><b class="amiri">جمعة مباركة 🕌</b><p>أكثروا من الصلاة على النبي ﷺ، واقرأ سورة الكهف اليوم. وفي الجمعة ساعة إجابة، فأكثر من الدعاء فيها خصوصًا آخر النهار، ولا تنسَ أهلنا في غزة.</p><div class="row"><button id="kahfBtn">افتح سورة الكهف</button><button class="ghost" id="notifBtn">فعّل تنبيهات الجمعة</button><button class="ghost" id="sndT"></button></div></div>
+  <div class="gz"><b>🇵🇸 لا تنسَ أهلنا في غزة من دعائك</b><button id="gzBtn">دعوت لهم</button><small id="gzC"></small></div>
   <nav id="nav">
     <button data-p="today" class="on">اليوم</button>
     <button data-p="listen">استماع</button>
     <button data-p="mushaf">المصحف</button>
     <button data-p="azkar">الأذكار</button>
+    <button data-p="dua">أدعية</button>
     <button data-p="prayer">المواقيت والقبلة</button>
     <button data-p="tools">الزكاة</button>
   </nav>
@@ -171,6 +174,8 @@ label{display:block;margin:12px 0 5px;color:var(--mute);font-size:14px}
   </div>
 
   <div class="panel" id="p-azkar"><div id="zkList"></div></div>
+
+  <div class="panel" id="p-dua"><div id="duaList"></div></div>
 
   <div class="panel" id="p-prayer">
     <button id="loc">حدّد موقعي واعرض المواقيت</button>
@@ -213,11 +218,11 @@ if(!inR){for(let i=1;i<420;i++){const dt=new Date(now.getFullYear(),now.getMonth
 const mult=(inR||left<=30)?2:1;
 if(inR||left<=7)document.body.classList.add('ram');
 
-const TASKS=[['fajr','صلاة الفجر في وقتها'],['dhuhr','صلاة الظهر'],['asr','صلاة العصر'],['maghrib','صلاة المغرب'],['isha','صلاة العشاء'],['wird','ورد القرآن'],['am','أذكار الصباح'],['pm','أذكار المساء'],['sadaqa','صدقة ولو بالقليل'],['siyam','صيام (اختياري)']];
+const TASKS=[['fajr','صلاة الفجر في وقتها'],['dhuhr','صلاة الظهر'],['asr','صلاة العصر'],['maghrib','صلاة المغرب'],['isha','صلاة العشاء'],['wird','ورد القرآن'],['am','أذكار الصباح'],['pm','أذكار المساء'],['sadaqa','صدقة ولو بالقليل'],['siyam','صيام (اختياري)'],['dua','الدعاء للأمة ولأهل غزة']];
 const LV=[[0,'مبتدئ'],[100,'محافظ'],[400,'مثابر'],[1000,'سابق بالخيرات']];
 const MS={3:'ثلاثة أيام متواصلة',7:'أسبوع كامل',14:'أسبوعان',30:'شهر متواصل',100:'مئة يوم'};
 const CH=['اقرأ صفحة من سورة الكهف','صلِّ على النبي ﷺ مئة مرة','تصدّق ولو بشيء بسيط','صِل رحمك باتصال أو رسالة','استغفر الله مئة مرة','قل كلمة طيبة لمن حولك','اقرأ آية الكرسي بعد كل صلاة'];
-if(now.getDay()===5)TASKS.push(['kahf','قراءة سورة الكهف'],['salat','الإكثار من الصلاة على النبي ﷺ']);
+if(now.getDay()===5)TASKS.push(['kahf','قراءة سورة الكهف'],['salat','الإكثار من الصلاة على النبي ﷺ'],['ghusl','الغُسل والتطيّب ولبس أحسن الثياب'],['bakkir','التبكير إلى صلاة الجمعة'],['dua_f','الدعاء في ساعة الإجابة']);
 const doneToday=()=>st.days[tkey]=st.days[tkey]||[];
 
 /* السلسلة */
@@ -287,7 +292,7 @@ setInterval(tick,1000);
 function modal(ic,t,p,btns){
   $('#mbox').innerHTML=`<div style="font-size:48px">${ic}</div><h2>${t}</h2><p>${p}</p><div class="row">${btns||'<button id="mx">حسنًا</button>'}</div>`;
   $('#modal').classList.add('on');
-  const x=$('#mx');if(x)x.onclick=()=>$('#modal').classList.remove('on');
+  const x=$('#mx');if(x)x.onclick=()=>{$('#modal').classList.remove('on');SA.pause()};
 }
 function boom(){for(let i=0;i<28;i++){const c=document.createElement('div');c.className='conf';c.textContent=['✨','⭐','🌙','🌟'][i%4];c.style.left=Math.random()*100+'vw';c.style.animationDelay=Math.random()*.8+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),3500)}}
 $('#amen').onclick=()=>{st.amen++;save();render()};
@@ -400,14 +405,28 @@ $('#zBtn').onclick=()=>{
   const nisab=85*g;
   $('#zRes').textContent=m>=nisab?`زكاتك: ${(m*.025).toLocaleString('ar-EG',{maximumFractionDigits:2})} (2.5%)`:`مالك أقل من النصاب (${nisab.toLocaleString('ar-EG')}) فلا زكاة عليك.`;
 };
+/* الأدعية */
+const DUAS=[
+['للنفس','🤲',['رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ','رَبِّ اشْرَحْ لِي صَدْرِي وَيَسِّرْ لِي أَمْرِي','اللهم أعنّي على ذكرك وشكرك وحسن عبادتك','اللهم إني أسألك الهدى والتقى والعفاف والغنى']],
+['للأهل والغير','💛',['رَبِّ ارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا','رَبَّنَا اغْفِرْ لِي وَلِوَالِدَيَّ وَلِلْمُؤْمِنِينَ يَوْمَ يَقُومُ الْحِسَابُ','رَبَّنَا هَبْ لَنَا مِنْ أَزْوَاجِنَا وَذُرِّيَّاتِنَا قُرَّةَ أَعْيُنٍ وَاجْعَلْنَا لِلْمُتَّقِينَ إِمَامًا','اللهم اشفِ مرضانا ومرضى المسلمين، وارحم موتانا وموتى المسلمين']],
+['للأمة الإسلامية','🕋',['اللهم انصر الإسلام وأعزّ المسلمين','اللهم اجمع كلمة المسلمين ووحّد صفوفهم وألّف بين قلوبهم','اللهم اغفر للمؤمنين والمؤمنات والمسلمين والمسلمات، الأحياء منهم والأموات']],
+['لأهل غزة','🇵🇸',['اللهم انصر أهلنا في غزة وثبّت أقدامهم وسدّد رميهم','اللهم اشفِ جرحاهم، وتقبّل شهداءهم، وارحم موتاهم، وفرّج كربهم','اللهم أطعم جائعهم، وآمن خائفهم، واجبر كسرهم، وآوِ مشرّديهم','حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ']]];
+$('#duaList').innerHTML=DUAS.map((c,ci)=>`<h3 style="margin:18px 0 4px;color:var(--gold)">${c[1]} ${c[0]}</h3>`+c[2].map((d,di)=>`<div class="zk"><p>${d}</p><div style="display:flex;flex-direction:column;gap:6px"><button data-a="1">آمين</button><button class="ghost" data-s="${ci}-${di}">شارك</button></div></div>`).join('')).join('');
+$$('#duaList [data-a]').forEach(b=>b.onclick=()=>{b.textContent='✓ آمين';if(!doneToday().includes('dua'))toggle('dua',10)});
+$$('#duaList [data-s]').forEach(b=>b.onclick=()=>{const [c,d]=b.dataset.s.split('-');open('https://wa.me/?text='+encodeURIComponent(DUAS[c][2][d]+'\n\n— من موقع نور يومي: '+location.href.split('?')[0]))});
+const updGz=()=>$('#gzC').textContent=st.gz?`دعوت لهم ${st.gz} مرة`:'';
+$('#gzBtn').onclick=()=>{st.gz=(st.gz||0)+1;save();updGz()};updGz();
+
+const SA=new Audio();
+function playSalat(){SA.src='https://cdn.islamic.network/quran/audio/128/ar.alafasy/3589.mp3';SA.play().catch(()=>{})}
 /* الجمعة */
 if(now.getDay()===5){
-  $('#jum').style.display='block';
+  $('#jum').style.display='block';let fc=0;const sT=()=>$('#sndT').textContent=st.snd===false?'🔇 الصوت: متوقف':'🔊 الصوت: يعمل';sT();$('#sndT').onclick=()=>{st.snd=st.snd===false;save();sT()};
   $('#kahfBtn').onclick=()=>{$('#nav [data-p=mushaf]').click();showPage(293);scrollTo({top:0,behavior:'smooth'})};
   $('#notifBtn').onclick=()=>{if('Notification' in window)Notification.requestPermission().then(p=>$('#notifBtn').textContent=p==='granted'?'التنبيهات مفعّلة ✓':'التنبيهات غير مفعّلة')};
   const salat=()=>{
     if('Notification' in window&&Notification.permission==='granted')new Notification('نور يومي',{body:'اللهم صلِّ وسلِّم على نبينا محمد ﷺ'});
-    if($('#app').style.display!=='none'&&!$('#modal').classList.contains('on'))modal('ﷺ','يوم الجمعة','اللهم صلِّ وسلِّم على نبينا محمد. أكثروا من الصلاة عليه اليوم.','<button id="mx">صلّيت عليه ﷺ</button>');
+    if($('#app').style.display!=='none'&&!$('#modal').classList.contains('on')){const pray=fc%2===0;modal(...(fc++%2?['🇵🇸','دعاء لأهل غزة','اللهم انصر أهلنا في غزة وثبّتهم، واشفِ جرحاهم وارحم شهداءهم، وفرّج كربهم.']:['ﷺ','يوم الجمعة','اللهم صلِّ وسلِّم على نبينا محمد. أكثروا من الصلاة عليه اليوم.']),'<button id="mx">آمين</button>'+(pray?'<button class="ghost" id="snd">🔊 استمع</button>':''));if(pray){$('#snd').onclick=playSalat;if(st.snd!==false)playSalat()}}
   };
   setTimeout(salat,4000);setInterval(salat,40*60*1000);
 }
